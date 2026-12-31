@@ -1554,8 +1554,16 @@ export default function PronoApp() {
     setPredictions((prev) => prev.filter((p) => p.id !== id));
   }
 
-  function openCreateCombo() {
-    setComboForm({ ...emptyComboForm, date: toDateKey(selectedDate), matches: [matchRowEmpty()] });
+  function openCreateCombo(kind = "safe") {
+    // Titre et nombre de matchs déjà préparés selon le type choisi.
+    const rows = { picks: 4, safe: 2, big: 4, exact: 1 }[kind];
+    setComboForm({
+      ...emptyComboForm,
+      kind,
+      title: t(`kind_${kind}`),
+      date: toDateKey(selectedDate),
+      matches: Array.from({ length: rows }, () => matchRowEmpty()),
+    });
     setEditingComboId(null);
     setShowComboForm(true);
   }
@@ -1954,6 +1962,8 @@ export default function PronoApp() {
         .teaser-list { text-align: left; display: inline-block; }
         .risk-note { font-size: 12px; line-height: 1.5; color: var(--text-muted); margin: 12px 4px; }
         .risk-note strong { color: var(--text); }
+        .admin-add { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .admin-add button { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 10px 6px; border-radius: 10px; border: 1px dashed var(--blue); background: var(--surface); color: var(--blue); font-weight: 600; font-size: 12px; }
         .plan-features { margin: 0 0 12px; padding-left: 18px; font-size: 13px; line-height: 1.6; }
         .region-toggle {
           background: var(--surface);
@@ -2362,6 +2372,15 @@ export default function PronoApp() {
                           </div>
                         </div>
                       )}
+                      {isAdmin && (
+                        <div className="admin-add">
+                          {["picks", "exact", "safe", "big"].map((kind) => (
+                            <button key={kind} onClick={() => openCreateCombo(kind)}>
+                              <Plus size={14} /> {t(`kind_${kind}`)}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       {comboList.length === 0 ? (
                         <div className="empty-state">{t("vipEmpty")}</div>
                       ) : (
@@ -2619,7 +2638,7 @@ export default function PronoApp() {
                           <button className="btn-secondary" onClick={openCreateForm}>
                             <Plus size={15} /> {t("addFreePrediction")}
                           </button>
-                          <button className="btn-secondary" onClick={openCreateCombo}>
+                          <button className="btn-secondary" onClick={() => openCreateCombo()}>
                             <Plus size={15} /> {t("addCombo")}
                           </button>
                           <button className="btn-secondary" onClick={sendDailyNotification} disabled={notifyBusy}>
@@ -2639,7 +2658,7 @@ export default function PronoApp() {
                 </button>
               )}
               {isAdmin && tab === "vip" && (
-                <button className="fab" onClick={openCreateCombo} aria-label="add">
+                <button className="fab" onClick={() => openCreateCombo()} aria-label="add">
                   <Plus size={22} />
                 </button>
               )}
@@ -2881,6 +2900,7 @@ export default function PronoApp() {
                           onChange={(e) => setComboForm({ ...comboForm, date: e.target.value })}
                         />
                       </div>
+                      {comboForm.kind !== "picks" && (
                       <div className="field-row">
                         <div className="field">
                           <label>{t("totalOdds")}</label>
@@ -2891,6 +2911,7 @@ export default function PronoApp() {
                           />
                         </div>
                       </div>
+                      )}
 
                       <label style={{ display: "block", fontSize: 12, color: "var(--text-muted)", margin: "16px 0 10px" }}>
                         {t("matchesOfCombo")} ({comboForm.matches.length})
