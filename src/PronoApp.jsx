@@ -73,6 +73,10 @@ const STRINGS = {
     regionEurope: "Europe",
     regionHint: "Détectée automatiquement, modifiable si besoin.",
     daily: "Journalier",
+    teaserTitle: "Tu veux voir les autres pronos ?",
+    teaserToday: "Aujourd'hui, en VIP, il y a aussi :", teaserDaily: "En VIP, il y a aussi :",
+    teaserPicks: "4 pronos VIP en plus", teaserSafe: "1 combiné VIP Safe", teaserBig: "1 combiné VIP Grosse Cote",
+    teaserExact: "1 score exact par semaine (abonnés semaine et mois)", teaserOdds: "cote", teaserButton: "Devenir VIP",
     perDay: "/24 h", perWeek: "/semaine", perMonth: "/mois",
     chooseDaily: "Choisir Journalier",
     dailyFeatures: ["4 pronos VIP du jour", "Combiné VIP Safe", "Combiné VIP Grosse Cote"],
@@ -237,6 +241,10 @@ const STRINGS = {
     regionEurope: "Europe",
     regionHint: "Detected automatically, editable if needed.",
     daily: "Daily",
+    teaserTitle: "Want to see the other tips?",
+    teaserToday: "Today, VIP also includes:", teaserDaily: "VIP also includes:",
+    teaserPicks: "4 more VIP tips", teaserSafe: "1 Safe VIP combo", teaserBig: "1 Big-odds VIP combo",
+    teaserExact: "1 exact score per week (weekly and monthly plans)", teaserOdds: "odds", teaserButton: "Go VIP",
     perDay: "/24 h", perWeek: "/week", perMonth: "/month",
     chooseDaily: "Choose Daily",
     dailyFeatures: ["4 VIP tips of the day", "Safe VIP combo", "Big-odds VIP combo"],
@@ -1937,6 +1945,7 @@ export default function PronoApp() {
         .how-risk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
         .how-risk i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .how-warning { font-size: 12px; margin: 12px 0; }
+        .teaser-list { text-align: left; display: inline-block; }
         .plan-features { margin: 0 0 12px; padding-left: 18px; font-size: 13px; line-height: 1.6; }
         .region-toggle {
           background: var(--surface);
@@ -2272,6 +2281,32 @@ export default function PronoApp() {
                             t={t}
                           />
                         ))
+                      )}
+                      {!vip.active && (
+                        <div className="lock-panel">
+                          <div className="lock-icon">
+                            <Lock size={22} />
+                          </div>
+                          <div className="lock-title">{t("teaserTitle")}</div>
+                          <div className="lock-text">
+                            {t(combos.some((c) => c.date === todayKey) ? "teaserToday" : "teaserDaily")}
+                          </div>
+                          <ul className="plan-features teaser-list">
+                            {[["picks", "teaserPicks"], ["safe", "teaserSafe"], ["big", "teaserBig"], ["exact", "teaserExact"]].map(([kind, key]) => {
+                              const today = combos.find((c) => c.date === todayKey && c.kind === kind);
+                              const odds = today && (kind === "safe" || kind === "big") ? today.totalOdds : "";
+                              return (
+                                <li key={kind}>
+                                  {t(key)}
+                                  {odds ? ` (${t("teaserOdds")} ${odds})` : ""}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          <button className="btn-gold" onClick={() => setTab("subscribe")}>
+                            {t("teaserButton")} - {PRICING[region].daily.display} {t("perDay")}
+                          </button>
+                        </div>
                       )}
                     </>
                   )}
