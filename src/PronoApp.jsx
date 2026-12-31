@@ -72,9 +72,25 @@ const STRINGS = {
     regionAfriqueOuest: "Afrique de l'Ouest",
     regionEurope: "Europe",
     regionHint: "Détectée automatiquement, modifiable si besoin.",
+    daily: "Journalier",
+    perDay: "/24 h", perWeek: "/semaine", perMonth: "/mois",
+    chooseDaily: "Choisir Journalier",
+    dailyFeatures: ["4 pronos VIP du jour", "Combiné VIP Safe", "Combiné VIP Grosse Cote"],
+    weeklyFeatures: ["4 pronos VIP chaque jour", "Combiné Safe et combiné Grosse Cote chaque jour", "1 score exact par semaine"],
+    monthlyFeatures: ["4 pronos VIP chaque jour pendant 30 jours", "Combiné Safe et combiné Grosse Cote chaque jour", "1 score exact par semaine"],
+    kindLabel: "Type de contenu VIP", kind_safe: "Combiné Safe", kind_big: "Combiné Grosse Cote", kind_picks: "Pronos VIP du jour", kind_exact: "Score exact",
+    exactLocked: "Le score exact est réservé aux abonnés semaine et mois.",
+    planTrial: "Essai offert", planReferral: "Parrainage",
+    howTitle: "Comment ça marche ?", close: "Fermer",
+    howPicks: "Nos 4 pronostics simples du jour, à jouer séparément. Exemple : victoire d'une équipe ou plus de 2,5 buts.",
+    howSafe: "2 ou 3 pronos combinés, cote totale de 2 à 4 environ. Si un seul match est faux, tout le combiné est perdu.",
+    howBig: "Plusieurs matchs pour une cote élevée. Il perd le plus souvent : à jouer petit.",
+    howExact: "Le score exact d'un match, 1 par semaine (abonnements semaine et mois). Très difficile à trouver.",
+    riskLevel: "Risque", riskMid: "Modéré", riskHigh: "Élevé", riskVery: "Très élevé",
+    howWarning: "Rien n'est garanti : même un prono simple peut perdre. Ne misez jamais plus que ce que vous pouvez perdre. Réservé aux 18 ans et plus.",
     weekly: "Hebdomadaire",
     monthly: "Mensuel",
-    weeklyNote: "Renouvelable chaque semaine. Idéal pour tester.",
+    weeklyNote: "Recommandé.",
     monthlyNote: "Le meilleur rapport prix / accès continu.",
     chooseWeekly: "Choisir Hebdomadaire",
     chooseMonthly: "Choisir Mensuel",
@@ -220,9 +236,25 @@ const STRINGS = {
     regionAfriqueOuest: "West Africa",
     regionEurope: "Europe",
     regionHint: "Detected automatically, editable if needed.",
+    daily: "Daily",
+    perDay: "/24 h", perWeek: "/week", perMonth: "/month",
+    chooseDaily: "Choose Daily",
+    dailyFeatures: ["4 VIP tips of the day", "Safe VIP combo", "Big-odds VIP combo"],
+    weeklyFeatures: ["4 VIP tips every day", "Safe combo and big-odds combo every day", "1 exact score per week"],
+    monthlyFeatures: ["4 VIP tips every day for 30 days", "Safe combo and big-odds combo every day", "1 exact score per week"],
+    kindLabel: "VIP content type", kind_safe: "Safe combo", kind_big: "Big-odds combo", kind_picks: "VIP tips of the day", kind_exact: "Exact score",
+    exactLocked: "Exact score is for weekly and monthly subscribers.",
+    planTrial: "Free trial", planReferral: "Referral",
+    howTitle: "How does it work?", close: "Close",
+    howPicks: "Our 4 single tips of the day, to be played separately. Example: a team to win, or over 2.5 goals.",
+    howSafe: "2 or 3 tips combined, total odds around 2 to 4. If one match is wrong, the whole combo is lost.",
+    howBig: "Several matches for high odds. It loses most of the time: stake small.",
+    howExact: "The exact score of a match, 1 per week (weekly and monthly plans). Very hard to get right.",
+    riskLevel: "Risk", riskMid: "Moderate", riskHigh: "High", riskVery: "Very high",
+    howWarning: "Nothing is guaranteed: even a single tip can lose. Never stake more than you can afford to lose. 18+ only.",
     weekly: "Weekly",
     monthly: "Monthly",
-    weeklyNote: "Renews every week. Great for trying it out.",
+    weeklyNote: "Recommended.",
     monthlyNote: "Best value / continuous access.",
     chooseWeekly: "Choose Weekly",
     chooseMonthly: "Choose Monthly",
@@ -357,6 +389,7 @@ function matchRowEmpty() {
 }
 
 const emptyComboForm = {
+  kind: "safe",
   title: "",
   date: "",
   totalOdds: "",
@@ -370,16 +403,19 @@ function uid() {
 
 const PRICING = {
   afrique: {
-    weekly: { amount: 7000, display: "7 000 F", suffix: "/semaine" },
-    monthly: { amount: 25000, display: "25 000 F", suffix: "/mois" },
+    daily: { display: "1 000 F" },
+    weekly: { display: "5 000 F" },
+    monthly: { display: "15 000 F" },
   },
   afrique_ouest: {
-    weekly: { amount: 7000, display: "7 000 F", suffix: "/semaine" },
-    monthly: { amount: 25000, display: "25 000 F", suffix: "/mois" },
+    daily: { display: "1 000 F" },
+    weekly: { display: "5 000 F" },
+    monthly: { display: "15 000 F" },
   },
   europe: {
-    weekly: { amount: 11, display: "11 €", suffix: "/semaine" },
-    monthly: { amount: 38, display: "38 €", suffix: "/mois" },
+    daily: { display: "2 €" },
+    weekly: { display: "8 €" },
+    monthly: { display: "23 €" },
   },
 };
 
@@ -590,6 +626,7 @@ function predictionToDb(form) {
 function dbToCombo(row) {
   return {
     id: row.id,
+    kind: row.kind || "safe",
     title: row.title,
     date: row.date,
     totalOdds: row.total_odds || "",
@@ -749,7 +786,7 @@ function MiniCard({ p, isAdmin, onEdit, onDelete, t }) {
   );
 }
 
-function ComboCard({ combo, unlocked, isAdmin, onEdit, onDelete, t }) {
+function ComboCard({ combo, unlocked, lockedText, isAdmin, onEdit, onDelete, t }) {
   return (
     <div className="combo-card">
       {isAdmin && (
@@ -762,7 +799,7 @@ function ComboCard({ combo, unlocked, isAdmin, onEdit, onDelete, t }) {
           </button>
         </div>
       )}
-      <span className="combo-tag">{t("tagVip")}</span>
+      <span className="combo-tag">{t(`kind_${combo.kind}`)}</span>
       <div className="combo-title">{combo.title}</div>
 
       {unlocked ? (
@@ -780,6 +817,7 @@ function ComboCard({ combo, unlocked, isAdmin, onEdit, onDelete, t }) {
                 <span className="combo-match-tip">• {m.tip}</span>
                 <span className="combo-match-odds">{m.odds}</span>
               </div>
+              {combo.kind === "picks" && m.result && m.result !== "pending" && <StatusBadge status={m.result} t={t} />}
               {m.homeScore !== "" && m.homeScore != null && (
                 <div className="combo-match-result">
                   {t("resultLabel")} : {m.homeScore} - {m.awayScore}
@@ -791,16 +829,18 @@ function ComboCard({ combo, unlocked, isAdmin, onEdit, onDelete, t }) {
       ) : (
         <div className="combo-locked">
           <Lock size={26} />
-          <p>{t("lockedComboText")}</p>
+          <p>{lockedText || t("lockedComboText")}</p>
         </div>
       )}
 
-      <div className="combo-footer">
-        <span className="combo-total">
-          {t("totalOddsLabel")} <strong>{combo.totalOdds}</strong>
-        </span>
-        <StatusBadge status={combo.status} t={t} />
-      </div>
+      {combo.kind !== "picks" && (
+        <div className="combo-footer">
+          <span className="combo-total">
+            {t("totalOddsLabel")} <strong>{combo.totalOdds}</strong>
+          </span>
+          <StatusBadge status={combo.status} t={t} />
+        </div>
+      )}
     </div>
   );
 }
@@ -924,6 +964,7 @@ export default function PronoApp() {
   const [form, setForm] = useState(emptyForm);
 
   const [showComboForm, setShowComboForm] = useState(false);
+  const [showHow, setShowHow] = useState(false);
   const [editingComboId, setEditingComboId] = useState(null);
   const [comboForm, setComboForm] = useState(emptyComboForm);
 
@@ -1123,9 +1164,10 @@ export default function PronoApp() {
     }
   }, []);
 
-  const reloadCombos = useCallback(async () => {
+  const reloadCombos = useCallback(async (token) => {
     const res = await sbFetch(
-      "/rest/v1/combos?select=*,combo_matches(*)&combo_matches.order=position.asc&order=date.desc"
+      "/rest/v1/combos?select=*,combo_matches(*)&combo_matches.order=position.asc&order=date.desc",
+      token ? { headers: { Authorization: `Bearer ${token}` } } : {}
     );
     if (res.ok) {
       saveCache("cache_combos", res.data || []);
@@ -1506,6 +1548,7 @@ export default function PronoApp() {
 
   function openEditCombo(c) {
     setComboForm({
+      kind: c.kind || "safe",
       title: c.title || "",
       date: c.date || "",
       totalOdds: c.totalOdds || "",
@@ -1532,11 +1575,12 @@ export default function PronoApp() {
 
   async function handleSaveCombo(e) {
     if (e && e.preventDefault) e.preventDefault();
-    if (!comboForm.title || !comboForm.date || !comboForm.totalOdds) return;
+    if (!comboForm.title || !comboForm.date || (comboForm.kind !== "picks" && !comboForm.totalOdds)) return;
     const payload = {
+      kind: comboForm.kind,
       title: comboForm.title,
       date: comboForm.date,
-      total_odds: comboForm.totalOdds,
+      total_odds: comboForm.totalOdds || "-",
       status: comboForm.status,
     };
 
@@ -1587,7 +1631,7 @@ export default function PronoApp() {
       });
     }
 
-    await reloadCombos();
+    await reloadCombos(authSession.access_token);
     setComboForm(emptyComboForm);
     setEditingComboId(null);
     setShowComboForm(false);
@@ -1656,6 +1700,11 @@ export default function PronoApp() {
     setRecheckBusy(false);
   }
 
+  // Recharge le contenu VIP avec le compte connecté (et après un paiement).
+  useEffect(() => {
+    if (authSession && !offline) reloadCombos(authSession.access_token);
+  }, [authSession, vip.active, vip.plan, offline, reloadCombos]);
+
   const isAdmin = !!authSession && ADMIN_EMAILS.includes((authSession.user.email || "").toLowerCase());
 
   const dayKey = toDateKey(selectedDate);
@@ -1663,7 +1712,10 @@ export default function PronoApp() {
   const freeList = predictions
     .filter((p) => toDateKey(p.matchDate) === dayKey)
     .sort((a, b) => new Date(a.matchDate) - new Date(b.matchDate));
-  const comboList = combos.filter((c) => c.date === dayKey);
+  const KIND_ORDER = { picks: 0, safe: 1, big: 2, exact: 3 };
+  const comboList = combos.filter((c) => c.date === dayKey).sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
+  const hasExact = isAdmin || (vip.active && (vip.plan === "weekly" || vip.plan === "monthly"));
+  const planLabel = t({ daily: "daily", weekly: "weekly", monthly: "monthly", trial: "planTrial", referral: "planReferral" }[vip.plan] || "monthly");
 
   const fullName = `${profile.firstName || ""} ${profile.lastName || ""}`.trim();
   const userEmail = authSession ? authSession.user.email : "";
@@ -1877,6 +1929,15 @@ export default function PronoApp() {
           font-size: 13px;
         }
 
+        .how-btn { display: block; margin: 0 0 12px auto; border: 1px solid var(--blue); color: var(--blue); background: var(--surface); border-radius: 20px; padding: 6px 12px; font-weight: 600; font-size: 12px; }
+        .how-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .how-box { background: var(--surface); border-radius: 16px; padding: 18px; max-width: 420px; width: 100%; max-height: 85vh; overflow-y: auto; }
+        .how-item { border-bottom: 1px solid var(--line); padding: 10px 0; font-size: 13px; }
+        .how-item p { margin: 4px 0 6px; color: var(--text-muted); }
+        .how-risk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+        .how-risk i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .how-warning { font-size: 12px; margin: 12px 0; }
+        .plan-features { margin: 0 0 12px; padding-left: 18px; font-size: 13px; line-height: 1.6; }
         .region-toggle {
           background: var(--surface);
           border: 1px solid var(--line);
@@ -2218,11 +2279,38 @@ export default function PronoApp() {
                   {tab === "vip" && (
                     <>
                       <DateNav selectedDate={selectedDate} onChange={setSelectedDate} lang={lang} />
+                      <button className="how-btn" onClick={() => setShowHow(true)}>
+                        ? {t("howTitle")}
+                      </button>
+                      {showHow && (
+                        <div className="how-overlay" onClick={() => setShowHow(false)}>
+                          <div className="how-box" onClick={(e) => e.stopPropagation()}>
+                            <div className="section-title">{t("howTitle")}</div>
+                            {[
+                              ["kind_picks", "howPicks", "riskMid", "#F5A623"],
+                              ["kind_safe", "howSafe", "riskHigh", "#F2761B"],
+                              ["kind_big", "howBig", "riskVery", "#E5533D"],
+                              ["kind_exact", "howExact", "riskVery", "#E5533D"],
+                            ].map(([name, text, risk, color]) => (
+                              <div key={name} className="how-item">
+                                <strong>{t(name)}</strong>
+                                <p>{t(text)}</p>
+                                <span className="how-risk">
+                                  <i style={{ background: color }} />
+                                  {t("riskLevel")} : {t(risk)}
+                                </span>
+                              </div>
+                            ))}
+                            <p className="how-warning">{t("howWarning")}</p>
+                            <button className="btn-gold" onClick={() => setShowHow(false)}>{t("close")}</button>
+                          </div>
+                        </div>
+                      )}
                       {vip.active && (
                         <div className="vip-status-banner">
                           <Crown size={18} color="#F5A623" />
                           <div>
-                            {t("vipActiveShort")} · {vip.plan === "weekly" ? t("weekly") : t("monthly")}
+                            {t("vipActiveShort")} · {planLabel}
                             <br />
                             <span style={{ color: "var(--text-muted)" }}>{timeRemaining(vip.expiresAt, lang)}</span>
                           </div>
@@ -2235,7 +2323,8 @@ export default function PronoApp() {
                           <ComboCard
                             key={c.id}
                             combo={c}
-                            unlocked={vip.active || isAdmin || c.date < todayKey}
+                            unlocked={isAdmin || c.date < todayKey || (c.kind === "exact" ? hasExact : vip.active)}
+                            lockedText={c.kind === "exact" && vip.active ? t("exactLocked") : undefined}
                             isAdmin={isAdmin}
                             onEdit={openEditCombo}
                             onDelete={handleDeleteCombo}
@@ -2290,41 +2379,30 @@ export default function PronoApp() {
                         <span className="region-hint">{t("regionHint")}</span>
                       </div>
 
-                      <div className="plan-card">
-                        <div className="plan-head">
-                          <span className="plan-name">{t("weekly")}</span>
-                          <span className="plan-price">
-                            {PRICING[region].weekly.display}
-                            <small> {PRICING[region].weekly.suffix}</small>
-                          </span>
+                      {[
+                        ["daily", "perDay", null, "chooseDaily"],
+                        ["weekly", "perWeek", "weeklyNote", "chooseWeekly"],
+                        ["monthly", "perMonth", "monthlyNote", "chooseMonthly"],
+                      ].map(([plan, per, note, choose]) => (
+                        <div className="plan-card" key={plan}>
+                          <div className="plan-head">
+                            <span className="plan-name">{t(plan)}</span>
+                            <span className="plan-price">
+                              {PRICING[region][plan].display}
+                              <small> {t(per)}</small>
+                            </span>
+                          </div>
+                          {note && <div className="plan-note">{t(note)}</div>}
+                          <ul className="plan-features">
+                            {t(`${plan}Features`).map((f) => (
+                              <li key={f}>{f}</li>
+                            ))}
+                          </ul>
+                          <button className="btn-gold" disabled={paymentBusy === plan} onClick={() => startCheckout(plan)}>
+                            {paymentBusy === plan ? t("oneMoment") : t(choose)}
+                          </button>
                         </div>
-                        <div className="plan-note">{t("weeklyNote")}</div>
-                        <button
-                          className="btn-gold"
-                          disabled={paymentBusy === "weekly"}
-                          onClick={() => startCheckout("weekly")}
-                        >
-                          {paymentBusy === "weekly" ? t("oneMoment") : t("chooseWeekly")}
-                        </button>
-                      </div>
-
-                      <div className="plan-card">
-                        <div className="plan-head">
-                          <span className="plan-name">{t("monthly")}</span>
-                          <span className="plan-price">
-                            {PRICING[region].monthly.display}
-                            <small> {PRICING[region].monthly.suffix}</small>
-                          </span>
-                        </div>
-                        <div className="plan-note">{t("monthlyNote")}</div>
-                        <button
-                          className="btn-gold"
-                          disabled={paymentBusy === "monthly"}
-                          onClick={() => startCheckout("monthly")}
-                        >
-                          {paymentBusy === "monthly" ? t("oneMoment") : t("chooseMonthly")}
-                        </button>
-                      </div>
+                      ))}
 
                       {paymentError && <div className="auth-error">{paymentError}</div>}
 
@@ -2729,6 +2807,14 @@ export default function PronoApp() {
                       </button>
                     </div>
                     <form onSubmit={handleSaveCombo}>
+                      <div className="field">
+                        <label>{t("kindLabel")}</label>
+                        <select value={comboForm.kind} onChange={(e) => setComboForm({ ...comboForm, kind: e.target.value })}>
+                          {["picks", "safe", "big", "exact"].map((k) => (
+                            <option key={k} value={k}>{t(`kind_${k}`)}</option>
+                          ))}
+                        </select>
+                      </div>
                       <div className="field">
                         <label>{t("comboTitle")}</label>
                         <input
