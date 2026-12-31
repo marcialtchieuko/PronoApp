@@ -172,9 +172,8 @@ const STRINGS = {
     resultAfterMatch: "Résultat (à remplir après le match)",
     trackTitle: "Nos résultats réels",
     trackSub: "Taux mesuré sur les 30 derniers jours, mis à jour automatiquement.",
-    trackFree: "Pronos gratuits",
-    trackVipPicks: "Picks du Combiné VIP",
-    trackVipCombos: "Combinés VIP complets",
+    trackWon: "gagnés", trackLost: "perdus",
+    trackFree: "Pronos gratuits", trackPicks: "Pronos VIP du jour", trackSafe: "Combiné Safe", trackBig: "Combiné Grosse Cote", trackExact: "Score exact",
     trackNoData: "Pas encore assez de résultats.",
     trackWonLost: "gagnés / perdus",
     pending: "En attente",
@@ -342,9 +341,8 @@ const STRINGS = {
     resultAfterMatch: "Result (fill in after the match)",
     trackTitle: "Our real results",
     trackSub: "Success rate measured over the last 30 days, updated automatically.",
-    trackFree: "Free tips",
-    trackVipPicks: "VIP combo picks",
-    trackVipCombos: "Full VIP combos",
+    trackWon: "won", trackLost: "lost",
+    trackFree: "Free tips", trackPicks: "VIP tips of the day", trackSafe: "Safe combo", trackBig: "Big-odds combo", trackExact: "Exact score",
     trackNoData: "Not enough results yet.",
     trackWonLost: "won / lost",
     pending: "Pending",
@@ -2510,8 +2508,10 @@ export default function PronoApp() {
                             <div className="referral-intro">{t("trackSub")}</div>
                             {[
                               ["trackFree", trackRecord.free_picks],
-                              ["trackVipPicks", trackRecord.vip_picks],
-                              ["trackVipCombos", trackRecord.vip_combos],
+                              ["trackPicks", trackRecord.picks],
+                              ["trackSafe", trackRecord.safe],
+                              ["trackBig", trackRecord.big],
+                              ["trackExact", trackRecord.exact],
                             ].map(([key, s]) => (
                               <div
                                 key={key}
@@ -2521,15 +2521,14 @@ export default function PronoApp() {
                                 <span style={{ fontWeight: 800 }}>
                                   {s && s.rate != null ? `${s.rate}%` : "—"}
                                   <span style={{ fontWeight: 400, fontSize: 11, color: "var(--text-muted)", marginLeft: 6 }}>
-                                    {s ? `${s.won} / ${s.lost}` : ""}
+                                    {s ? `${s.won} ${t("trackWon")} / ${s.lost} ${t("trackLost")}` : ""}
                                   </span>
                                 </span>
                               </div>
                             ))}
-                            {!(trackRecord.free_picks && (trackRecord.free_picks.won + trackRecord.free_picks.lost > 0)) &&
-                              !(trackRecord.vip_picks && (trackRecord.vip_picks.won + trackRecord.vip_picks.lost > 0)) && (
-                                <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("trackNoData")}</div>
-                              )}
+                            {["free_picks", "picks", "safe", "big", "exact"].every((k) => !trackRecord[k] || trackRecord[k].won + trackRecord[k].lost === 0) && (
+                              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("trackNoData")}</div>
+                            )}
                           </div>
                         </div>
                       )}
