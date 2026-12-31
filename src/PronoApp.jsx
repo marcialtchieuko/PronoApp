@@ -73,6 +73,9 @@ const STRINGS = {
     regionEurope: "Europe",
     regionHint: "Détectée automatiquement, modifiable si besoin.",
     daily: "Journalier",
+    riskBold: "Rien n'est garanti.",
+    riskFull: "Tous nos pronostics sont des analyses, pas des certitudes. Les paris sportifs comportent un risque de perte. Jouez de manière responsable, ne misez jamais l'argent que vous ne pouvez pas perdre. Réservé aux 18 ans et plus.",
+    riskShort: "Les paris comportent un risque de perte. 18 ans et plus.",
     teaserTitle: "Tu veux voir les autres pronos ?",
     teaserToday: "Aujourd'hui, en VIP, il y a aussi :", teaserDaily: "En VIP, il y a aussi :",
     teaserPicks: "4 pronos VIP en plus", teaserSafe: "1 combiné VIP Safe", teaserBig: "1 combiné VIP Grosse Cote",
@@ -241,6 +244,9 @@ const STRINGS = {
     regionEurope: "Europe",
     regionHint: "Detected automatically, editable if needed.",
     daily: "Daily",
+    riskBold: "Nothing is guaranteed.",
+    riskFull: "All our tips are analyses, not certainties. Sports betting carries a risk of loss. Play responsibly and never stake money you cannot afford to lose. 18+ only.",
+    riskShort: "Betting carries a risk of loss. 18+.",
     teaserTitle: "Want to see the other tips?",
     teaserToday: "Today, VIP also includes:", teaserDaily: "VIP also includes:",
     teaserPicks: "4 more VIP tips", teaserSafe: "1 Safe VIP combo", teaserBig: "1 Big-odds VIP combo",
@@ -1946,6 +1952,8 @@ export default function PronoApp() {
         .how-risk i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .how-warning { font-size: 12px; margin: 12px 0; }
         .teaser-list { text-align: left; display: inline-block; }
+        .risk-note { font-size: 12px; line-height: 1.5; color: var(--text-muted); margin: 12px 4px; }
+        .risk-note strong { color: var(--text); }
         .plan-features { margin: 0 0 12px; padding-left: 18px; font-size: 13px; line-height: 1.6; }
         .region-toggle {
           background: var(--surface);
@@ -2308,6 +2316,9 @@ export default function PronoApp() {
                           </button>
                         </div>
                       )}
+                      <p className="risk-note">
+                        <strong>{t("riskBold")}</strong> {t("riskShort")}
+                      </p>
                     </>
                   )}
 
@@ -2413,6 +2424,10 @@ export default function PronoApp() {
                         </div>
                         <span className="region-hint">{t("regionHint")}</span>
                       </div>
+
+                      <p className="risk-note">
+                        <strong>{t("riskBold")}</strong> {t("riskFull")}
+                      </p>
 
                       {[
                         ["daily", "perDay", null, "chooseDaily"],
