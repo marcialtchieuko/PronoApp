@@ -2638,7 +2638,7 @@ export default function PronoApp() {
 
                       <div className="settings-group">
                         <div className="settings-group-label">{t("legal")}</div>
-                        <div className="settings-row" onClick={() => window.open("https://marcialtchieuko.github.io/PronoApp/privacy.html", "_blank", "noopener")} style={{ cursor: "pointer" }}>
+                        <div className="settings-row" onClick={() => window.open(`https://marcialtchieuko.github.io/PronoApp/privacy${lang === "en" ? "-en" : ""}.html`, "_blank", "noopener")} style={{ cursor: "pointer" }}>
                           <span className="settings-row-left">
                             <span className="settings-row-icon">
                               <ShieldCheck size={15} />
