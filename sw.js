@@ -1,6 +1,6 @@
-const CACHE_NAME = "pronoapp-v5";
+const CACHE_NAME = "pronoapp-v6";
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = ["/", OFFLINE_URL, "/manifest.json", "/icon-192.png", "/badge-96.png"];
+const PRECACHE = ["/", OFFLINE_URL, "/manifest.json", "/icon-192.png", "/badge-96.png", "/splash.webp"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

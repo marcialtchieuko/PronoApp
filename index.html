@@ -10,7 +10,26 @@
     <meta name="theme-color" content="#2F80ED" />
   </head>
   <body style="margin:0;">
+    <div id="splash" style="position:fixed;inset:0;z-index:9999;background:#020403 url('/splash.webp') center/contain no-repeat;transition:opacity .35s"></div>
     <div id="root"></div>
+    <script>
+      // Écran de démarrage : visible au moins 1,5 s, retiré au plus tard après 4 s.
+      (function () {
+        var start = Date.now(), done = false;
+        function hide() {
+          if (done) return;
+          done = true;
+          var s = document.getElementById("splash");
+          s.style.opacity = "0";
+          s.style.pointerEvents = "none";
+          setTimeout(function () { s.remove(); }, 400);
+        }
+        window.addEventListener("load", function () {
+          setTimeout(hide, Math.max(0, 1500 - (Date.now() - start)));
+        });
+        setTimeout(hide, 4000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
