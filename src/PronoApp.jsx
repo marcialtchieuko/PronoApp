@@ -13,6 +13,8 @@ import {
   X,
   Check,
   Mail,
+  Moon,
+  Sun,
   ShieldCheck,
   Smartphone,
   Landmark,
@@ -73,6 +75,7 @@ const STRINGS = {
     regionEurope: "Europe",
     regionHint: "Détectée automatiquement, modifiable si besoin.",
     daily: "Journalier",
+    appearance: "Apparence", nightMode: "Mode nuit",
     riskBold: "Rien n'est garanti.",
     riskFull: "Tous nos pronostics sont des analyses, pas des certitudes. Les paris sportifs comportent un risque de perte. Jouez de manière responsable, ne misez jamais l'argent que vous ne pouvez pas perdre. Réservé aux 18 ans et plus.",
     riskShort: "Les paris comportent un risque de perte. 18 ans et plus.",
@@ -243,6 +246,7 @@ const STRINGS = {
     regionEurope: "Europe",
     regionHint: "Detected automatically, editable if needed.",
     daily: "Daily",
+    appearance: "Appearance", nightMode: "Night mode",
     riskBold: "Nothing is guaranteed.",
     riskFull: "All our tips are analyses, not certainties. Sports betting carries a risk of loss. Play responsibly and never stake money you cannot afford to lose. 18+ only.",
     riskShort: "Betting carries a risk of loss. 18+.",
@@ -964,6 +968,12 @@ function AuthGate({ screen, setScreen, form, setForm, error, busy, onSignup, onL
 
 export default function PronoApp() {
   const [lang, setLang] = useState("fr");
+  const [night, setNight] = useState(() => safeGet("theme") === "night");
+  useEffect(() => {
+    safeSet("theme", night ? "night" : "day");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", night ? "#070A09" : "#2F80ED");
+  }, [night]);
   const [tab, setTab] = useState("free");
   const [loading, setLoading] = useState(true);
   const [predictions, setPredictions] = useState([]);
@@ -1741,7 +1751,7 @@ export default function PronoApp() {
   const userEmail = authSession ? authSession.user.email : "";
 
   return (
-    <div className="app-root">
+    <div className={night ? "app-root night" : "app-root"}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap');
 
@@ -2189,6 +2199,21 @@ export default function PronoApp() {
         .auth-error { color: var(--danger); font-size: 12px; margin: -6px 0 12px; }
         .auth-switch { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 16px; }
         .auth-switch span { color: var(--blue); font-weight: 600; cursor: pointer; }
+        .switch { width: 40px; height: 22px; border-radius: 999px; background: var(--line); position: relative; flex-shrink: 0; transition: background .2s; }
+        .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: left .2s; }
+        .switch.on { background: var(--blue); }
+        .switch.on::after { left: 21px; }
+        .app-root.night {
+          --bg: #070A09; --surface: #111715; --surface-2: #1B2421; --line: #27332E;
+          --blue: #22C96B; --blue-dark: #17A355; --gold: #E8B93E; --gold-dim: #F3D78E;
+          --green: #3DD68C; --text: #F1F5F3; --text-muted: #98A69F;
+          color: var(--text); color-scheme: dark;
+        }
+        .night .bottom-nav { background: var(--surface); }
+        .night .date-chip.active { color: #04140B; }
+        .night input, .night select, .night textarea { background-color: var(--surface-2); color: var(--text); }
+        .night .region-pill.active, .night .pay-method.active { background: rgba(34,201,107,0.08); }
+        .night .payment-banner.checking { background: rgba(34,201,107,0.1); }
       `}</style>
 
       <div className="phone">
@@ -2532,6 +2557,30 @@ export default function PronoApp() {
                           </div>
                         </div>
                       )}
+
+                      <div className="settings-group">
+                        <div className="settings-group-label">{t("appearance")}</div>
+                        <div
+                          className="settings-row"
+                          role="switch"
+                          aria-checked={night}
+                          tabIndex={0}
+                          style={{ cursor: "pointer" }}
+                          onClick={() => setNight((v) => !v)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setNight((v) => !v);
+                            }
+                          }}
+                        >
+                          <span className="settings-row-left">
+                            <span className="settings-row-icon">{night ? <Moon size={15} /> : <Sun size={15} />}</span>
+                            {t("nightMode")}
+                          </span>
+                          <span className={night ? "switch on" : "switch"} />
+                        </div>
+                      </div>
 
                       <div className="settings-group">
                         <div className="settings-group-label">{t("account")}</div>
