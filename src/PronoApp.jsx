@@ -157,8 +157,6 @@ const STRINGS = {
     storageWarning:
       "Connexion au serveur instable : certaines actions peuvent échouer. Vérifiez votre connexion internet.",
     loading: "Chargement…",
-    policyBody:
-      "POLITIQUE DE CONFIDENTIALITÉ — PRONOAPP\n\n1. Collecte des données\nNous collectons les informations que vous nous fournissez lors de votre inscription (prénom, nom, adresse email). Lors d'un achat VIP, les données de paiement (numéro Mobile Money, carte bancaire) sont traitées directement et exclusivement par notre partenaire de paiement certifié, NotchPay — nous ne les recevons ni ne les stockons jamais.\n\n2. Stockage des données\nVos informations de compte (email, statut d'abonnement VIP) sont stockées de manière sécurisée chez notre hébergeur de base de données, Supabase. L'application utilise également la mémoire locale de votre navigateur pour vous garder connecté d'une session à l'autre.\n\n3. Utilisation des données\nLes données collectées servent uniquement à gérer votre compte, votre accès à l'Espace VIP, et le traitement de vos abonnements hebdomadaires (7 000 FCFA) ou mensuels (25 000 FCFA). Nous ne vendons ni ne partageons vos données à des tiers à des fins commerciales.\n\n4. Nature du service (avertissement)\nPronoApp propose exclusivement des services de conseil statistique et d'analyse technique sur le football (infopreneuriat). Notre plateforme n'est pas un site de paris en ligne ni de jeux de hasard. Les utilisateurs restent entièrement responsables de l'usage fait des analyses fournies.\n\n5. Conservation des données\nVos données sont conservées tant que votre compte reste actif. En cas de suppression de compte, vos informations personnelles sont supprimées de nos systèmes dans un délai raisonnable, sauf obligation légale de conservation.\n\n6. Vos droits\nConformément à la réglementation sur la protection des données, vous disposez d'un droit d'accès, de modification et de suppression de vos données personnelles. Pour exercer ces droits, contactez-nous à pronoapp.contacts@gmail.com.",
     account: "Compte",
     legal: "Légal",
     support: "Support",
@@ -327,8 +325,6 @@ const STRINGS = {
     switchToSignup: "Sign up",
     storageWarning: "Unstable server connection: some actions may fail. Check your internet connection.",
     loading: "Loading…",
-    policyBody:
-      "PRIVACY POLICY — PRONOAPP\n\n1. Data collection\nWe collect the information you provide when you sign up (first name, last name, email address). During a VIP purchase, payment details (Mobile Money number, bank card) are processed directly and exclusively by our certified payment partner, NotchPay — we never receive or store them.\n\n2. Data storage\nYour account information (email, VIP subscription status) is stored securely with our database provider, Supabase. The app also uses your browser's local storage to keep you signed in between sessions.\n\n3. Use of data\nThe data collected is used solely to manage your account, your access to the VIP area, and the processing of your weekly (7,000 FCFA) or monthly (25,000 FCFA) subscriptions. We never sell or share your data with third parties for commercial purposes.\n\n4. Nature of the service (disclaimer)\nPronoApp exclusively offers statistical advice and technical football analysis services. Our platform is not an online betting or gambling site. Users remain fully responsible for how they use the analyses provided.\n\n5. Data retention\nYour data is kept for as long as your account remains active. If you delete your account, your personal information is removed from our systems within a reasonable timeframe, unless we are legally required to retain it.\n\n6. Your rights\nIn accordance with data protection regulations, you have the right to access, correct, and delete your personal data. To exercise these rights, contact us at pronoapp.contacts@gmail.com.",
     account: "Account",
     legal: "Legal",
     support: "Support",
@@ -990,7 +986,6 @@ export default function PronoApp() {
   const [editingComboId, setEditingComboId] = useState(null);
   const [comboForm, setComboForm] = useState(emptyComboForm);
 
-  const [showPolicy, setShowPolicy] = useState(false);
   const [showProfileEdit, setShowProfileEdit] = useState(false);
   const [region, setRegion] = useState("afrique");
   const [payMethod, setPayMethod] = useState("mobilemoney");
@@ -2643,7 +2638,7 @@ export default function PronoApp() {
 
                       <div className="settings-group">
                         <div className="settings-group-label">{t("legal")}</div>
-                        <div className="settings-row" onClick={() => setShowPolicy(true)} style={{ cursor: "pointer" }}>
+                        <div className="settings-row" onClick={() => window.open("https://marcialtchieuko.github.io/PronoApp/privacy.html", "_blank", "noopener")} style={{ cursor: "pointer" }}>
                           <span className="settings-row-left">
                             <span className="settings-row-icon">
                               <ShieldCheck size={15} />
@@ -2736,19 +2731,6 @@ export default function PronoApp() {
                 </button>
               </div>
 
-              {showPolicy && (
-                <div className="modal-overlay" onClick={() => setShowPolicy(false)}>
-                  <div className="modal-sheet" onClick={(e) => e.stopPropagation()}>
-                    <div className="modal-head">
-                      <h3>{t("privacyPolicy")}</h3>
-                      <button className="modal-close" onClick={() => setShowPolicy(false)}>
-                        <X size={16} />
-                      </button>
-                    </div>
-                    <div className="policy-text">{t("policyBody")}</div>
-                  </div>
-                </div>
-              )}
 
               {showProfileEdit && (
                 <div className="modal-overlay" onClick={() => setShowProfileEdit(false)}>
