@@ -110,6 +110,15 @@ const STRINGS = {
     settingsTitle: "Paramètres",
     editProfile: "Modifier le profil",
     privacyPolicy: "Politique de confidentialité",
+    acceptPrivacy: "J'ai 18 ans ou plus et j'accepte la",
+    acceptRequired: "Cochez la case pour créer votre compte.",
+    deleteAccount: "Supprimer mon compte",
+    deleteWarning: "Suppression définitive de votre compte et de vos données. Un abonnement VIP en cours est perdu, sans remboursement.",
+    deleteConfirm: "Supprimer définitivement",
+    deleteCancel: "Annuler",
+    deletePassword: "Mot de passe requis.",
+    deleteWrong: "Mot de passe incorrect.",
+    deleteFailed: "Suppression impossible. Vérifiez la connexion, reconnectez-vous et réessayez.",
     contactSupport: "Nous contacter par email",
     vipMember: "Membre VIP",
     logout: "Se déconnecter",
@@ -279,6 +288,15 @@ const STRINGS = {
     settingsTitle: "Settings",
     editProfile: "Edit profile",
     privacyPolicy: "Privacy policy",
+    acceptPrivacy: "I am 18 or older and I accept the",
+    acceptRequired: "Tick the box to create your account.",
+    deleteAccount: "Delete my account",
+    deleteWarning: "Your account and data will be permanently deleted. Any active VIP subscription is lost, with no refund.",
+    deleteConfirm: "Delete permanently",
+    deleteCancel: "Cancel",
+    deletePassword: "Password required.",
+    deleteWrong: "Incorrect password.",
+    deleteFailed: "Could not delete. Check your connection, log in again and retry.",
     contactSupport: "Contact us by email",
     vipMember: "VIP member",
     logout: "Log out",
@@ -878,7 +896,11 @@ function ComboCard({ combo, unlocked, lockedText, isAdmin, onEdit, onDelete, t }
   );
 }
 
-function AuthGate({ screen, setScreen, form, setForm, error, busy, onSignup, onLogin, t }) {
+function privacyUrl(lang) {
+  return `https://marcialtchieuko.github.io/PronoApp/privacy${lang === "en" ? "-en" : ""}.html`;
+}
+
+function AuthGate({ screen, setScreen, form, setForm, error, busy, onSignup, onLogin, t, lang }) {
   if (screen === "checkEmail") {
     return (
       <div className="auth-wrap">
@@ -954,6 +976,17 @@ function AuthGate({ screen, setScreen, form, setForm, error, busy, onSignup, onL
             />
           </div>
         )}
+        {isSignup && (
+          <label className="accept-row">
+            <input type="checkbox" checked={!!form.accept} onChange={(e) => setForm({ ...form, accept: e.target.checked })} />
+            <span>
+              {t("acceptPrivacy")}{" "}
+              <a href={privacyUrl(lang)} target="_blank" rel="noopener noreferrer">
+                {t("privacyPolicy")}
+              </a>
+            </span>
+          </label>
+        )}
         {error && <div className="auth-error">{error}</div>}
         <button
           className="btn-gold"
@@ -997,6 +1030,10 @@ export default function PronoApp() {
   const [combos, setCombos] = useState([]);
   const [vip, setVip] = useState({ active: false, plan: null, expiresAt: null });
   const [profile, setProfile] = useState({ firstName: "", lastName: "", email: "" });
+  const [showDelete, setShowDelete] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -1375,13 +1412,17 @@ export default function PronoApp() {
       setAuthError(lang === "en" ? "Passwords do not match." : "Les mots de passe ne correspondent pas.");
       return;
     }
+    if (!authForm.accept) {
+      setAuthError(t("acceptRequired"));
+      return;
+    }
     setAuthBusy(true);
     const res = await sbFetch("/auth/v1/signup", {
       method: "POST",
       body: JSON.stringify({
         email,
         password: authForm.password,
-        data: { first_name: firstName, last_name: lastName, referral_code: safeGet("pending_ref") || undefined },
+        data: { first_name: firstName, last_name: lastName, referral_code: safeGet("pending_ref") || undefined, privacy_accepted: true },
       }),
     });
     setAuthBusy(false);
@@ -1524,6 +1565,55 @@ export default function PronoApp() {
     setVip({ active: false, plan: null, expiresAt: null });
     setProfile({ firstName: "", lastName: "", email: "" });
     setTab("free");
+  }
+
+  async function handleDeleteAccount() {
+    if (!deletePassword) {
+      setDeleteError(t("deletePassword"));
+      return;
+    }
+    setDeleteBusy(true);
+    setDeleteError("");
+    // Jeton rafraîchi pour éviter un échec si la session date de plus d'une heure.
+    const refresh = await sbFetch("/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      body: JSON.stringify({ refresh_token: authSession.refresh_token }),
+    });
+    let token = authSession.access_token;
+    if (refresh.ok && refresh.data && refresh.data.access_token) {
+      token = refresh.data.access_token;
+      const fresh = { ...authSession, access_token: token, refresh_token: refresh.data.refresh_token };
+      setAuthSession(fresh);
+      await safeSet("sb_session", JSON.stringify(fresh), false);
+    }
+    const res = await sbFetch("/rest/v1/rpc/delete_my_account", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ p_password: deletePassword }),
+    });
+    setDeleteBusy(false);
+    if (!res.ok || res.data !== "ok") {
+      setDeleteError(t(res.ok && res.data === "password" ? "deleteWrong" : "deleteFailed"));
+      return;
+    }
+    if (pushOn && pushSupported()) {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) await sub.unsubscribe();
+      setPushOn(false);
+    }
+    await safeDelete("sb_session", false);
+    closeDelete();
+    setAuthSession(null);
+    setVip({ active: false, plan: null, expiresAt: null });
+    setProfile({ firstName: "", lastName: "", email: "" });
+    setTab("free");
+  }
+
+  function closeDelete() {
+    setShowDelete(false);
+    setDeletePassword("");
+    setDeleteError("");
   }
 
   function openCreateForm() {
@@ -2085,6 +2175,13 @@ export default function PronoApp() {
           margin-bottom: 10px;
         }
 
+        .btn-secondary.btn-danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+        .delete-box { background: var(--surface); border: 1px solid var(--danger); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+        .delete-box p { font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
+        .accept-row { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+        .accept-row input { width: 20px; height: 20px; flex-shrink: 0; margin: 0; }
+        .accept-row a { color: var(--blue); font-weight: 700; }
+
         .settings-header { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 14px; }
         .settings-header-icon { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 16px; }
         .profile-card { background: var(--surface); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 10px rgba(20,30,50,0.06); margin-bottom: 18px; }
@@ -2259,6 +2356,7 @@ export default function PronoApp() {
           ) : !authSession ? (
             <AuthGate
               screen={authScreen}
+              lang={lang}
               setScreen={setAuthScreen}
               form={authForm}
               setForm={setAuthForm}
@@ -2696,6 +2794,28 @@ export default function PronoApp() {
                       <button className="btn-secondary" onClick={handleLogout}>
                         <LogOut size={15} /> {t("logout")}
                       </button>
+
+                      {!isAdmin &&
+                        (showDelete ? (
+                          <div className="delete-box">
+                            <p>{t("deleteWarning")}</p>
+                            <div className="field">
+                              <label>{t("password")}</label>
+                              <input type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} />
+                            </div>
+                            {deleteError && <div className="auth-error">{deleteError}</div>}
+                            <button className="btn-secondary btn-danger" onClick={handleDeleteAccount} disabled={deleteBusy}>
+                              <Trash2 size={15} /> {deleteBusy ? t("oneMoment") : t("deleteConfirm")}
+                            </button>
+                            <button className="btn-secondary" onClick={closeDelete} disabled={deleteBusy}>
+                              {t("deleteCancel")}
+                            </button>
+                          </div>
+                        ) : (
+                          <button className="btn-secondary btn-danger" onClick={() => setShowDelete(true)}>
+                            <Trash2 size={15} /> {t("deleteAccount")}
+                          </button>
+                        ))}
 
                       {isAdmin && (
                         <div className="admin-box">
