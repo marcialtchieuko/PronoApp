@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { clubBadge } from "./clubs.js";
 import {
   Gift,
   Bell,
@@ -748,6 +749,24 @@ function StatusBadge({ status, t }) {
   );
 }
 
+function TeamSide({ name, small }) {
+  const { short, main, second } = clubBadge(name);
+  const style = main ? { background: main, borderColor: second } : undefined;
+  // texte clair ou foncé selon la couleur du rond
+  if (style) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(main.slice(i, i + 2), 16));
+    style.color = r * 0.299 + g * 0.587 + b * 0.114 > 150 ? "#111111" : "#FFFFFF";
+  }
+  return (
+    <div className="versus-side">
+      <span className={`club-badge ${small ? "small" : ""}`} style={style} aria-hidden="true">
+        {short}
+      </span>
+      <span className="team-name">{name}</span>
+    </div>
+  );
+}
+
 function MiniCard({ p, isAdmin, onEdit, onDelete, t }) {
   const pending = !p.result || p.result === "pending";
   return (
@@ -759,28 +778,26 @@ function MiniCard({ p, isAdmin, onEdit, onDelete, t }) {
         </span>
       </div>
       <div className="pcard-league">{p.league || LEAGUES_PLACEHOLDER}</div>
-      <div className="pcard-teams">
-        <div className="pcard-teams-col">
-          <div className="team-row">
-            <span className="team-name">{p.homeTeam}</span>
-            {pending ? (
+      <div className="versus">
+        <TeamSide name={p.homeTeam} />
+        <div className="versus-mid">
+          {pending ? (
+            <>
+              <span className="versus-vs">VS</span>
               <span className="kickoff">{formatKickoff(p.matchDate)}</span>
-            ) : (
-              <span className="team-score">{p.homeScore === "" || p.homeScore == null ? "-" : p.homeScore}</span>
-            )}
-          </div>
-          <div className="team-row">
-            <span className="team-name">{p.awayTeam}</span>
-            {!pending && (
-              <span className="team-score">{p.awayScore === "" || p.awayScore == null ? "-" : p.awayScore}</span>
-            )}
-          </div>
+            </>
+          ) : (
+            <>
+              <span className="team-score">
+                {p.homeScore === "" || p.homeScore == null ? "-" : p.homeScore} - {p.awayScore === "" || p.awayScore == null ? "-" : p.awayScore}
+              </span>
+              <div className={`result-icon ${p.result}`}>
+                {p.result === "won" ? <Check size={16} /> : <X size={16} />}
+              </div>
+            </>
+          )}
         </div>
-        {!pending && (
-          <div className={`result-icon ${p.result}`}>
-            {p.result === "won" ? <Check size={16} /> : <X size={16} />}
-          </div>
-        )}
+        <TeamSide name={p.awayTeam} />
       </div>
       {p.tip && <div className="pcard-tip">{p.tip}</div>}
 
@@ -822,8 +839,12 @@ function ComboCard({ combo, unlocked, lockedText, isAdmin, onEdit, onDelete, t }
                 <span>{m.league}</span>
                 <span>{m.time}</span>
               </div>
-              <div className="combo-match-teams">
-                {m.homeTeam} vs {m.awayTeam}
+              <div className="versus combo-match-teams">
+                <TeamSide name={m.homeTeam} small />
+                <div className="versus-mid">
+                  <span className="versus-vs">VS</span>
+                </div>
+                <TeamSide name={m.awayTeam} small />
               </div>
               <div className="combo-match-tip-row">
                 <span className="combo-match-tip">• {m.tip}</span>
@@ -1872,9 +1893,12 @@ export default function PronoApp() {
         .tag-free { background: var(--surface-2); color: var(--text-muted); }
         .odds-chip { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; color: var(--blue); }
         .pcard-league { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
-        .pcard-teams { display: flex; align-items: center; gap: 10px; }
-        .pcard-teams-col { flex: 1; }
-        .team-row { display: flex; align-items: center; justify-content: space-between; padding: 3px 0; }
+        .versus { display: flex; align-items: flex-start; gap: 8px; }
+        .versus-side { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; overflow-wrap: anywhere; }
+        .versus-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 8px; }
+        .versus-vs { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 14px; color: var(--text-muted); }
+        .club-badge { width: 48px; height: 48px; border-radius: 50%; border: 4px solid var(--line); background: var(--surface-2); color: var(--text); display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; box-sizing: border-box; flex-shrink: 0; }
+        .club-badge.small { width: 36px; height: 36px; border-width: 3px; font-size: 12px; }
         .team-name { font-weight: 700; font-size: 15px; }
         .team-score { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; }
         .kickoff { font-size: 12px; color: var(--text-muted); }
@@ -1902,7 +1926,8 @@ export default function PronoApp() {
         .combo-matches { margin-bottom: 4px; }
         .combo-match { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
         .combo-match-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
-        .combo-match-teams { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+        .combo-match-teams { margin-bottom: 8px; }
+        .combo-match-teams .team-name { font-size: 13px; }
         .combo-match-tip-row { display: flex; justify-content: space-between; align-items: center; }
         .combo-match-tip { font-size: 13px; color: var(--text); }
         .combo-match-odds { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 14px; }
